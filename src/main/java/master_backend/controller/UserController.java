@@ -1,7 +1,10 @@
 package master_backend.controller;
 
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import master_backend.common.ApiResponse;
 import master_backend.dto.record.UserRequest;
 import master_backend.dto.record.UserResponse;
 import master_backend.service.UserService;
@@ -18,14 +21,29 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getUser(){
-        return new ResponseEntity<>(userService.getAllUsers(), HttpStatus.OK);
+    public ResponseEntity<ApiResponse<List<UserResponse>>> getUser(HttpServletRequest request){
+        List<UserResponse> user = userService.getAllUsers();
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        HttpStatus.OK,
+                        "Lấy danh sách tài khoản thành công!",
+                        request.getRequestURI(),
+                        user
+                )
+        );
     }
 
     @PostMapping
-    public ResponseEntity<String> createUser(@RequestBody UserRequest rq) {
-        userService.create(rq);
-        return new ResponseEntity<>("Tạo tài khoản thành công", HttpStatus.CREATED);
+    public ResponseEntity<ApiResponse<UserResponse>> createUser(@Valid @RequestBody UserRequest rq, HttpServletRequest httpServletRequest) {
+        UserResponse userResponse = userService.create(rq);
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        HttpStatus.CREATED,
+                        "Tạo tài khoản thành công",
+                        httpServletRequest.getRequestURI(),
+                        userResponse
+                )
+        );
     }
 
     @DeleteMapping("/{id}")

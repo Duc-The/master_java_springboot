@@ -8,7 +8,7 @@ import master_backend.dto.request.UserRq;
 import java.util.List;
 
 public interface UserService {
-    void create(UserRequest rq);
+    UserResponse create(UserRequest rq);
     void update(String id, UserRequest rq);
 
     List<UserResponse> getAllUsers();
